@@ -1,5 +1,7 @@
 from Bio import SeqIO
 import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
 import warnings
 
 warnings.filterwarnings('ignore') #ignoring incomplete codons
@@ -20,10 +22,10 @@ for record in SeqIO.parse(fasta_file, "fasta"):
     gc_content = ((count_G + count_C) / seq_len) * 100 #GC Content formula in%
 
     #Biopython operations:
-    comp_seq = seq.complement()
-    rev_comp_seq = seq.reverse_complement()
-    rna_seq = seq.transcribe()
-    protein_seq = seq.translate()
+    comp_seq = seq.complement() #gives cDNA strand
+    rev_comp_seq = seq.reverse_complement() #reverse cDNA
+    rna_seq = seq.transcribe() #transcribes DNA -> RNA
+    protein_seq = seq.translate() #translates DNA/RNA to protein (codons to amnoacids)
 
     species_data = { #storing all data into a dictionary
         "Species": record.id,
@@ -63,3 +65,55 @@ print(f"• Shortest Sequence     : {shortest_seq['Species']} ({shortest_seq['Le
 print(f"• Highest GC Content    : {highest_gc['Species']} ({highest_gc['GC_Content (%)']}%)")
 print(f"• Lowest GC Content     : {lowest_gc['Species']} ({lowest_gc['GC_Content (%)']}%)")
 print(f"• Average Sequence Length: {avg_length:.2f} bp")
+
+print("========== STEP 10 - VISUALS  ==========\n")
+
+#Bar graph => spec x sequence length
+plt.figure(figsize=(8,5)) #def figure size (largura 8', altura 5')
+plt.bar(df["Species"], df["Length"], color="skyblue", edgecolor="black") #color of the bars and contour
+plt.title("Species x Sequence Length")
+plt.xlabel("Species") #label x axis
+plt.ylabel("Length (bp)") 
+plt.tight_layout() #autom adjust padding of elements s
+plt.savefig("species_x_length.png") 
+plt.show() #exibition 
+
+#bar graph => spec x gc content
+plt.figure(figsize=(8, 5))
+plt.bar(df["Species"], df["GC_Content (%)"], color="teal", edgecolor="black")
+plt.title("Species x GC Content (%)")
+plt.xlabel("Species")
+plt.ylabel("GC Content (%)")
+plt.tight_layout()
+plt.savefig("species_vs_gc_content.png") # Salva a imagem
+plt.show()
+
+#pizza graph => average nucleot composition
+avg_A = df["Count_A"].mean()
+avg_T = df["Count_T"].mean()
+avg_G = df["Count_G"].mean()
+avg_C = df["Count_C"].mean()
+
+nucleotides = ["A", "T", "G", "C"]
+counts = [avg_A, avg_T, avg_G, avg_C]
+colors = ["#ff9999", "#66b3ff", "#99ff99", "#ffcc99"]
+
+plt.figure(figsize=(6, 6))
+plt.pie(counts, labels=nucleotides, autopct="%1.1f%%", colors=colors, startangle=140)
+plt.title("Average Nucleotide Composition")
+plt.tight_layout()
+plt.savefig("nucleotide_composition.png") # Salva a imagem
+plt.show()
+
+#Exporting CSV
+df.to_csv("sequence_analysis.csv", index=False)
+print("File successfully exported")
+
+print("\n============= DNA ANALYSIS REPORT =============")
+print(f"Total Sequences         : {len(df)}")
+print(f"Longest Sequence        : {longest_seq['Species']} ({longest_seq['Length']} bp)")
+print(f"Shortest Sequence       : {shortest_seq['Species']} ({shortest_seq['Length']} bp)")
+print(f"Highest GC Content      : {highest_gc['Species']} ({highest_gc['GC_Content (%)']}%)")
+print(f"Lowest GC Content       : {lowest_gc['Species']} ({lowest_gc['GC_Content (%)']}%)")
+print(f"Average Sequence Length : {avg_length:.2f} bp")
+print("===============================================")
