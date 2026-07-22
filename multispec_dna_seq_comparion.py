@@ -1,5 +1,8 @@
 from Bio import SeqIO
 import pandas as pd
+import warnings
+
+warnings.filterwarnings('ignore') #ignoring incomplete codons
 
 fasta_file = "sequences.fasta"
 
@@ -41,3 +44,22 @@ for record in SeqIO.parse(fasta_file, "fasta"):
 print(f"Processing concluded for {len(data_list)} species\n")
 print("Ex:")
 print(data_list[0])
+
+df = pd.DataFrame(data_list)
+#printing rows 
+print("=========== STEP 8: DATAFRAME ========= \n")
+print(df[["Species", "Length", "GC_Content (%)", "Protein_Length"]])
+print("\n" + "="*60 + "\n")
+#comparing sequences
+longest_seq = df.loc[df["Length"].idxmax()]
+shortest_seq = df.loc[df["Length"].idxmin()]
+highest_gc = df.loc[df["GC_Content (%)"].idxmax()]
+lowest_gc = df.loc[df["GC_Content (%)"].idxmin()]
+avg_length = df["Length"].mean()
+
+print("========== STEP 9 - STATISTICS ==========\n")
+print(f"• Longest Sequence      : {longest_seq['Species']} ({longest_seq['Length']} bp)")
+print(f"• Shortest Sequence     : {shortest_seq['Species']} ({shortest_seq['Length']} bp)")
+print(f"• Highest GC Content    : {highest_gc['Species']} ({highest_gc['GC_Content (%)']}%)")
+print(f"• Lowest GC Content     : {lowest_gc['Species']} ({lowest_gc['GC_Content (%)']}%)")
+print(f"• Average Sequence Length: {avg_length:.2f} bp")
